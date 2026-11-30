@@ -9,6 +9,12 @@ enum MediationType {
   /// required.
   /// Only available if the credential interfaces support conditional mediation.
   ///
+  /// For a sign-in (`AuthenticateRequestType.mediation`) it requests passkey
+  /// autofill on a text field instead of a modal sheet. Android does not
+  /// support this for Flutter text fields yet and throws
+  /// `ConditionalMediationUnsupportedException` without showing any UI, see
+  /// https://github.com/flutter/flutter/issues/171408.
+  ///
   /// For a create (`RegisterRequestType.mediation`) it requests a conditional
   /// (automatic) create: the platform creates a passkey without showing UI, or
   /// fails without showing UI.
