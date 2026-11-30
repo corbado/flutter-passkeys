@@ -316,6 +316,32 @@ class ConditionalCreateUnsupportedException implements AuthenticatorException {
       message ?? 'Conditional passkey creation is not supported here.';
 }
 
+/// Thrown when a conditional sign-in (passkey autofill,
+/// `MediationType.Conditional` on an authenticate request) is requested on a
+/// platform that does not support it. No UI was shown.
+///
+/// Android Credential Manager can only offer passkeys through autofill on
+/// native Android Views, not on Flutter text fields, see
+/// https://github.com/flutter/flutter/issues/171408.
+///
+/// Platforms: Android
+///
+/// Suggestions:
+/// - only start a conditional sign-in where it is supported and offer an
+///   ordinary (modal) sign-in, for example behind a button, elsewhere.
+class ConditionalMediationUnsupportedException
+    implements AuthenticatorException {
+  /// Constructor
+  ConditionalMediationUnsupportedException([this.message]);
+
+  /// The error message, if any.
+  final String? message;
+
+  @override
+  String toString() =>
+      message ?? 'Conditional passkey sign-in is not supported here.';
+}
+
 /// Thrown when saved passwords are requested on a platform without a
 /// credential manager that returns them to the app (anything but Android).
 ///

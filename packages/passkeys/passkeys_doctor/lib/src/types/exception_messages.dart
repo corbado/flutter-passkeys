@@ -135,6 +135,16 @@ const Map<String, ExceptionInfo> exceptionInfos = {
     platforms: ['Android', 'iOS', 'macOS', 'Web', 'Windows'],
     suggestions: ['Fall back to an ordinary create.'],
   ),
+  'conditional-mediation-unsupported': ExceptionInfo(
+    title: 'ConditionalMediationUnsupportedException',
+    description:
+        'Thrown when a conditional sign-in (passkey autofill) is requested on a platform that does not support it. No UI was shown.',
+    platforms: ['Android'],
+    suggestions: [
+      'Only start a conditional sign-in where it is supported.',
+      'Offer an ordinary sign-in elsewhere.',
+    ],
+  ),
   'malformed-base64-url-challenge': ExceptionInfo(
     title: 'MalformedBase64UrlChallenge',
     description:
