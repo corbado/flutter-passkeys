@@ -199,6 +199,12 @@ class PasskeyAuthenticator
   /// Authenticates a user with a passkey.
   /// Returns [AuthenticateResponseType] which must be sent to the relying party
   /// server.
+  ///
+  /// When [AuthenticateRequestType.mediation] is [MediationType.Conditional]
+  /// the platform offers passkeys through autofill instead of a modal sheet.
+  /// Android does not support this for Flutter text fields yet and throws
+  /// [ConditionalMediationUnsupportedException] without showing any UI, see
+  /// https://github.com/flutter/flutter/issues/171408.
   @override
   Future<AuthenticateResponseType> authenticate(
     AuthenticateRequestType request,
@@ -243,6 +249,8 @@ class PasskeyAuthenticator
           throw PasskeyUnsupportedException(e.message);
         case 'android-no-create-option':
           throw NoCreateOptionException(e.message);
+        case 'conditional-mediation-unsupported':
+          throw ConditionalMediationUnsupportedException(e.message);
         case 'android-timeout':
           throw TimeoutException(e.message);
         case 'ios-security-key-timeout':

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:passkeys_android/messages.g.dart';
 import 'package:passkeys_platform_interface/passkeys_platform_interface.dart';
 import 'package:passkeys_platform_interface/types/types.dart';
@@ -19,6 +20,17 @@ class PasskeysAndroid extends PasskeysPlatform {
   Future<AuthenticateResponseType> authenticate(
     AuthenticateRequestType request,
   ) async {
+    // Credential Manager autofill only works on real Android Views, while
+    // Flutter text fields are virtual autofill children of FlutterView, so a
+    // conditional request would fall back to the modal sheet.
+    // https://github.com/flutter/flutter/issues/171408
+    if (request.mediation == MediationType.Conditional) {
+      throw PlatformException(
+        code: 'conditional-mediation-unsupported',
+        message: 'Conditional mediation is not supported on Android yet.',
+      );
+    }
+
     final r = await _api.authenticate(
       request.relyingPartyId,
       request.challenge,

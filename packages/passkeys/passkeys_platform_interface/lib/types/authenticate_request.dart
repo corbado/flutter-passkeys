@@ -102,6 +102,9 @@ class AuthenticateRequestType {
   ///   user interaction.
   /// - `required`: The authentication request is required and must require
   ///   user interaction.
+  ///
+  /// `conditional` is not supported on Android yet, see
+  /// [MediationType.Conditional].
   final MediationType mediation;
 
   /// The prefer immediately available credentials flag.

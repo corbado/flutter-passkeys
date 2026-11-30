@@ -289,6 +289,22 @@ void main() {
         isA<DomainNotAssociatedException>(),
       );
     });
+
+    test(
+      'conditional-mediation-unsupported throws '
+      'ConditionalMediationUnsupportedException',
+      () async {
+        await expectMapping(
+          'conditional-mediation-unsupported',
+          isA<ConditionalMediationUnsupportedException>().having(
+            (e) => e.message,
+            'message',
+            'Conditional mediation is not supported on Android yet.',
+          ),
+          message: 'Conditional mediation is not supported on Android yet.',
+        );
+      },
+    );
   });
 
   group('conditional register maps platform error codes', () {

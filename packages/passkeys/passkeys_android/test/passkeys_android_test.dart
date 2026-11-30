@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:passkeys_android/messages.g.dart' as pigeon;
 import 'package:passkeys_android/passkeys_android.dart';
@@ -13,6 +14,7 @@ class _FakePasskeysApi extends pigeon.PasskeysApi {
   pigeon.PasswordOrPasskeyResponse passwordOrPasskeyResponse =
       pigeon.PasswordOrPasskeyResponse(username: 'user', password: 'secret');
   String? authenticateSalt;
+  int authenticateCalls = 0;
   List<Object?>? signalUnknownCredentialArgs;
   List<Object?>? signalAllAcceptedCredentialsArgs;
   List<Object?>? createRestoreCredentialArgs;
@@ -141,6 +143,7 @@ class _FakePasskeysApi extends pigeon.PasskeysApi {
     bool? preferImmediatelyAvailableCredentials,
     String? salt,
   ) async {
+    authenticateCalls++;
     authenticateSalt = salt;
     return pigeon.AuthenticateResponse(
       id: 'id',
@@ -262,6 +265,56 @@ void main() {
         isA<Map<dynamic, dynamic>>(),
       );
     });
+
+    test(
+      'authenticate refuses a conditional sign-in without showing the sheet',
+      () async {
+        final api = _FakePasskeysApi();
+        final platform = PasskeysAndroid(api: api);
+
+        await expectLater(
+          () => platform.authenticate(
+            const AuthenticateRequestType(
+              relyingPartyId: 'example.com',
+              challenge: 'challenge',
+              mediation: MediationType.Conditional,
+              preferImmediatelyAvailableCredentials: true,
+            ),
+          ),
+          throwsA(
+            isA<PlatformException>().having(
+              (e) => e.code,
+              'code',
+              'conditional-mediation-unsupported',
+            ),
+          ),
+        );
+        expect(api.authenticateCalls, 0);
+      },
+    );
+
+    test(
+      'authenticate calls Credential Manager for every other mediation',
+      () async {
+        final api = _FakePasskeysApi();
+        final platform = PasskeysAndroid(api: api);
+
+        for (final mediation in MediationType.values.where(
+          (m) => m != MediationType.Conditional,
+        )) {
+          await platform.authenticate(
+            AuthenticateRequestType(
+              relyingPartyId: 'example.com',
+              challenge: 'challenge',
+              mediation: mediation,
+              preferImmediatelyAvailableCredentials: true,
+            ),
+          );
+        }
+
+        expect(api.authenticateCalls, MediationType.values.length - 1);
+      },
+    );
 
     test(
       'getPasswordOrPasskey without a passkey request offers passwords only',

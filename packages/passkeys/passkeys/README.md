@@ -14,7 +14,7 @@ on Vercel).
 ## Features
 
 - sign up and login users with passkeys on Android, iOS, macOS, Web and Windows
-- login users with conditional UI
+- login users with conditional UI (not on Android yet, see [Passkey autofill (conditional sign-in)](#passkey-autofill-conditional-sign-in))
 - derive secrets from a passkey through the WebAuthn PRF extension (see [Using the PRF extension](#using-the-prf-extension))
 
 ## Getting started
@@ -263,6 +263,31 @@ final secret = results?['first'] as String?;
 
 Use `secret` (after base64url-decoding it) as key material for your encryption, but never send it to
 your relying party server.
+
+## Passkey autofill (conditional sign-in)
+
+Pass `MediationType.Conditional` to `authenticate` to offer the user's passkeys through autofill on a
+sign-in text field instead of a modal sheet (WebAuthn's `mediation: "conditional"` for
+`navigator.credentials.get()`). Start the request when the sign-in screen opens:
+
+```dart
+final requestOptions = await relyingPartyServer.startPasskeyAuthentication();
+try {
+  final assertion = await passkeyAuthenticator.authenticate(
+    AuthenticateRequestType.fromJson(requestOptions, mediation: MediationType.Conditional),
+  );
+  await relyingPartyServer.finishPasskeyAuthentication(assertion);
+} on ConditionalMediationUnsupportedException {
+  // No UI was shown; offer an ordinary sign-in instead, for example behind a button.
+}
+```
+
+- Android does not support conditional sign-in yet and throws
+  `ConditionalMediationUnsupportedException` without showing any UI. Credential Manager can only
+  offer passkeys through [autofill](https://developer.android.com/identity/autofill/credential-manager-autofill)
+  on native Android views, while Flutter text fields are virtual views of the `FlutterView` that a
+  plugin cannot reach. Support depends on [flutter/flutter#171408](https://github.com/flutter/flutter/issues/171408).
+  On Android, `getPasswordOrPasskey` (see below) is the closest alternative.
 
 ## Automatic passkey creation (conditional create)
 
