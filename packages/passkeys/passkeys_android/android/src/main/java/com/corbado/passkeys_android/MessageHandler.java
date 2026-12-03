@@ -181,7 +181,7 @@ public class MessageHandler implements Messages.PasskeysApi {
                     } else if (e instanceof CreatePublicKeyCredentialDomException) {
                                 if (isSecurityError(e.getType())) {
                                     platformException = domainNotAssociatedError(e.getMessage());
-                                } else if (Objects.equals(e.getMessage(), "User is unable to create passkeys.")) {
+                                } else if (isMissingGoogleSignInError((CreatePublicKeyCredentialDomException) e)) {
                                     platformException = new Messages.FlutterError("android-missing-google-sign-in",
                                             e.getMessage(), MISSING_GOOGLE_SIGN_IN_ERROR);
                                 } else if (Objects.equals(e.getMessage(), "Unable to get sync account.")) {
@@ -369,6 +369,17 @@ public class MessageHandler implements Messages.PasskeysApi {
      */
     private static boolean isSecurityError(@NonNull String type) {
         return type.endsWith("TYPE_SECURITY_ERROR");
+    }
+
+    private static boolean isMissingGoogleSignInError(@NonNull CreatePublicKeyCredentialDomException e) {
+        String message = e.getMessage();
+        if (message != null) {
+            String lower = message.toLowerCase(Locale.ROOT);
+            if (lower.contains("unable to create passkeys") || lower.contains("no google account")) {
+                return true;
+            }
+        }
+        return e.getType().endsWith("TYPE_NOT_ALLOWED_ERROR") && (message == null || message.isEmpty());
     }
 
     @NonNull
